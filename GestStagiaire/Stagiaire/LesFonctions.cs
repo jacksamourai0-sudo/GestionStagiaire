@@ -1,59 +1,91 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace Stagiaire
 {
     class LesFonctions
     {
-           
-         public static string IDstagiaire;
-         public static string nom;
-         public static string prenom;
-         //public static string groupe;
-         //public static string 
-         //public static string 
+        public static string IDstagiaire;
+        public static string nom;
+        public static string prenom;
 
+        public static void vider(Form form)
+        {
+            ViderControles(form.Controls);
+        }
 
-// Class Static Vider Les Champs d'une Form , donner en parametr--------------------------------------------------------
-        public static void vider(Form F) { 
-        
-            foreach(Control C in F.Controls){
-
-                if (C is TextBox )
+        private static void ViderControles(Control.ControlCollection controls)
+        {
+            foreach (Control control in controls)
+            {
+                if (control is TextBox)
                 {
-                    C.Text =null;
+                    control.Text = null;
                 }
-                if (C is ComboBox) {
-                    //instancier est initialiser pour eviter les probl
-                    ComboBox combo = (ComboBox)C;
-                    combo.SelectedIndex = -1;
+                else if (control is ComboBox)
+                {
+                    ((ComboBox)control).SelectedIndex = -1;
                 }
-                if(C is DateTimePicker){
-                    //initialiser Datetimepicker par la date actuel
-                    DateTimePicker date = (DateTimePicker)C;
-                    C.Text = null;
-                
+                else if (control is DateTimePicker)
+                {
+                    ((DateTimePicker)control).Value = DateTime.Today;
+                }
+
+                if (control.HasChildren)
+                {
+                    ViderControles(control.Controls);
                 }
             }
-            
-        
         }
 
-
-//Verifier--------------------------------------------------------------------------------------------
-        public static bool verifiersivide(Form F) {
-            bool stat = true;
-        foreach(Control C in F.Controls){
-
-            if (C is TextBox) { if (String.IsNullOrEmpty(C.Text)) { stat = false; } }
-            if (C is DateTimePicker) { if (C.Text == null) { stat = false; } }
-            if (C is ComboBox) { if (String.IsNullOrEmpty(C.Text)) { stat = false; } }
+        public static bool verifiersivide(Form form)
+        {
+            return ControlesRemplis(form.Controls);
         }
 
-        return stat;
+        private static bool ControlesRemplis(Control.ControlCollection controls)
+        {
+            foreach (Control control in controls)
+            {
+                if (control is TextBox && string.IsNullOrWhiteSpace(control.Text)) return false;
+                if (control is ComboBox && string.IsNullOrWhiteSpace(control.Text)) return false;
+                if (control is DateTimePicker && string.IsNullOrWhiteSpace(control.Text)) return false;
+                if (control.HasChildren && !ControlesRemplis(control.Controls)) return false;
+            }
+
+            return true;
+        }
+    }
+
+    internal static class UiPalette
+    {
+        public static readonly Color Background = Color.FromArgb(245, 246, 248);
+        public static readonly Color Surface = Color.White;
+        public static readonly Color Header = Color.FromArgb(47, 63, 76);
+        public static readonly Color Text = Color.FromArgb(43, 54, 64);
+        public static readonly Color Accent = Color.FromArgb(77, 119, 111);
+        public static readonly Color Selection = Color.FromArgb(210, 228, 223);
+
+        public static void ApplyButton(Button button, bool primary = false)
+        {
+            button.BackColor = primary ? Accent : Surface;
+            button.ForeColor = primary ? Color.White : Text;
+            button.UseVisualStyleBackColor = false;
+        }
+
+        public static void ApplyGrid(DataGridView grid)
+        {
+            grid.BackgroundColor = Surface;
+            grid.EnableHeadersVisualStyles = false;
+            grid.ColumnHeadersDefaultCellStyle.BackColor = Header;
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            grid.DefaultCellStyle.BackColor = Surface;
+            grid.DefaultCellStyle.ForeColor = Text;
+            grid.DefaultCellStyle.SelectionBackColor = Selection;
+            grid.DefaultCellStyle.SelectionForeColor = Text;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Background;
         }
     }
 }
